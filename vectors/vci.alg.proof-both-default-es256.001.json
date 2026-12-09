@@ -1,0 +1,395 @@
+{
+ "id": "vci.alg.proof-both-default-es256.001",
+ "description": "An issuer that accepts ES256 and ES384 proofs, a wallet that holds keys of both: with the default preference (hardware ES256 first) the engine asks for an ES256 key and signature.",
+ "provenance": "policy",
+ "generator": {
+  "repo": "sirosfoundation/siros-wallet-core",
+  "commit": "87c088427a30b901ba6558eef64dcc8ab9489431",
+  "date": "2026-12-09"
+ },
+ "spec_refs": [
+  "OpenID4VCI 1.0 appendix F.1 (proof_signing_alg_values_supported: the algorithms the issuer accepts for the jwt proof)",
+  "RFC 7518 section 3.4 (ES384: ECDSA using P-384 and SHA-384)",
+  "siros-wallet-core#270 design rules (negotiate from what the peer advertises; never sign with an algorithm it did not list)",
+  "siros-wallet-core#270 (ES256 hardware and ES384 software keys side by side; the wallet's preference order, ES256 first by default, picks among the algorithms both sides support)"
+ ],
+ "setup": {
+  "time": 1700000000,
+  "entropy_seed": 42,
+  "pdp": {
+   "trusted": true,
+   "decision": "in the registry"
+  }
+ },
+ "script": [
+  {
+   "wmp_in": {
+    "method": "wmp.flow.start",
+    "params": {
+     "flow_id": "flow-vci-alg-proof-both-default-es256-001",
+     "flow_type": "oid4vci",
+     "params": {
+      "credential_issuer": "https://issuer.example",
+      "credential_configuration_ids": [
+       "UniversityDegree"
+      ],
+      "grants": {
+       "urn:ietf:params:oauth:grant-type:pre-authorized_code": {
+        "pre-authorized_code": "preauth-code-oidf-001"
+       }
+      },
+      "key_algorithms": [
+       "ES256",
+       "ES384"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "GET",
+     "url": "https://issuer.example/.well-known/openid-credential-issuer",
+     "purpose": "IssuerMetadata"
+    },
+    "reply": {
+     "status": 200,
+     "content_type": "application/json",
+     "body": {
+      "credential_issuer": "https://issuer.example",
+      "authorization_servers": [
+       "https://as.example"
+      ],
+      "credential_configurations_supported": {
+       "UniversityDegree": {
+        "scope": "openid",
+        "proof_types_supported": {
+         "jwt": {
+          "proof_signing_alg_values_supported": [
+           "ES384",
+           "ES256"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "GET",
+     "url": "https://as.example/.well-known/oauth-authorization-server",
+     "purpose": "AsMetadata"
+    },
+    "reply": {
+     "status": 200,
+     "body": {
+      "issuer": "https://as.example",
+      "token_endpoint": "https://as.example/token"
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "POST",
+     "url": "https://as.example/token",
+     "purpose": "Token",
+     "headers": {
+      "DPoP": "*"
+     },
+     "form": {
+      "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
+      "pre-authorized_code": "preauth-code-oidf-001"
+     }
+    },
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "at-oidf-dpop-001",
+      "token_type": "DPoP",
+      "c_nonce": "nonce-oidf-dpop-001"
+     }
+    }
+   }
+  },
+  {
+   "host_ask": {
+    "expect": {
+     "kind": "signing_key",
+     "inputs": {
+      "algorithm": "ES256"
+     }
+    },
+    "answer": {
+     "value": {
+      "jwk": {
+       "kty": "EC",
+       "crv": "P-256",
+       "x": "ktT77AqMntawPyU772lBg8nd7cwENrYyOL_KWbYN8Jc",
+       "y": "67lPXEq5gJdimDYD0AacxLfRfIm2-fSNd3HBqyXXvBI"
+      }
+     }
+    }
+   }
+  },
+  {
+   "host_ask": {
+    "expect": {
+     "kind": "sign",
+     "inputs": {
+      "algorithm": "ES256"
+     }
+    },
+    "answer": {
+     "value": {
+      "signature": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39,
+       40,
+       41,
+       42,
+       43,
+       44,
+       45,
+       46,
+       47,
+       48,
+       49,
+       50,
+       51,
+       52,
+       53,
+       54,
+       55,
+       56,
+       57,
+       58,
+       59,
+       60,
+       61,
+       62,
+       63,
+       64
+      ]
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "POST",
+     "url": "https://issuer.example/credential",
+     "purpose": "Credential",
+     "headers": {
+      "authorization": "DPoP at-oidf-dpop-001",
+      "DPoP": "*"
+     },
+     "json": {
+      "credential_configuration_id": "UniversityDegree",
+      "proofs": {
+       "jwt": [
+        "*"
+       ]
+      }
+     }
+    },
+    "reply": {
+     "status": 200,
+     "body": {
+      "credential": "credential-jwt-oidf-dpop-001",
+      "notification_id": "notif-oidf-dpop-001"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-proof-both-default-es256-001",
+      "step": "parsing_offer"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-proof-both-default-es256-001",
+      "step": "offer_parsed",
+      "payload": {
+       "credential_issuer": "https://issuer.example",
+       "credential_configuration_ids": [
+        "UniversityDegree"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-proof-both-default-es256-001",
+      "step": "fetching_metadata"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-proof-both-default-es256-001",
+      "step": "metadata_fetched"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-proof-both-default-es256-001",
+      "step": "as_discovered"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-proof-both-default-es256-001",
+      "step": "evaluating_trust"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-proof-both-default-es256-001",
+      "step": "trust_evaluated"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-proof-both-default-es256-001",
+      "step": "exchanging_token"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-proof-both-default-es256-001",
+      "step": "token_obtained"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-proof-both-default-es256-001",
+      "step": "requesting_credential"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-proof-both-default-es256-001",
+      "step": "credential_received"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.complete",
+     "params": {
+      "flow_id": "flow-vci-alg-proof-both-default-es256-001",
+      "result": {
+       "credential": "credential-jwt-oidf-dpop-001"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "notes": "The issuer lists ES384 first; the wallet's preference order decides, not the issuer's order. Requires alg:ES384 because the wallet declares an ES384 key in key_algorithms.",
+ "requires": [
+  "alg:ES256",
+  "alg:ES384"
+ ]
+}

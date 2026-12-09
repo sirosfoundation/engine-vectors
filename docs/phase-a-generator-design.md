@@ -62,8 +62,9 @@ freezing Go's randomness.
 - Regeneration is a deliberate, reviewed act: the generator prints a diff
   against the checked-in vectors, and a regeneration PR carries that diff
   with a written reason.
-- The Go runner (`test/vectorrun`) runs the same files during the overlap,
-  so a Go regression is visible while both engines exist.
+- The Go runner (`test/vectorrun`, planned but never built) was to run the
+  same files during the overlap, so a Go regression is visible while both
+  engines exist.
 
 ## What is generated first
 

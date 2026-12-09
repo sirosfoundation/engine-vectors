@@ -10,14 +10,15 @@ scenario. WMP wire vectors stay in the
 one level up — the HTTP the engine sends, the world's answers, the sub-flows
 it asks the wallet host for, and what must come of it.
 
-Runners live with their engines:
+Runners live with their engines. The only one today is `engine-conformance`
+in [siros-wallet-core](https://github.com/sirosfoundation/siros-wallet-core),
+the vector runner of the Rust engine core. A Go runner (`test/vectorrun` in
+go-wallet-backend) was planned but does not exist.
 
-- **Go**: `test/vectorrun` in
-  [go-wallet-backend](https://github.com/sirosfoundation/go-wallet-backend) —
-  runs the same vectors against the Go engine during the overlap.
-- **Rust**: `engine-conformance` in
-  [siros-wallet-core](https://github.com/sirosfoundation/siros-wallet-core) —
-  the vector runner of the Rust engine core.
+A vector that needs a capability not every engine has (an algorithm, a
+curve) lists it in `requires`; a runner that lacks it reports the vector as
+not run instead of failing it. See
+[docs/runner-contract.md](docs/runner-contract.md).
 
 ## Loading
 

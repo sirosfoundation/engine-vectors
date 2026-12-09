@@ -1,9 +1,9 @@
 # The runner contract
 
-What every runner of these vectors must do — the Go runner in
-go-wallet-backend (`test/vectorrun`) and the Rust runner in siros-wallet-core
-(`engine-conformance`) implement exactly this, so a vector means the same
-thing to both.
+What every runner of these vectors must do, so a vector means the same thing
+to every engine. The only runner today is `engine-conformance` in
+siros-wallet-core. The Go runner planned for go-wallet-backend
+(`test/vectorrun`) was never written.
 
 ## Loading and validation
 
@@ -14,6 +14,26 @@ thing to both.
 3. Reject a go-observed vector whose `review_by` has passed, unless it
    carries a `review_reason` — and fail the run entirely once the hard
    sunset date passes with go-observed vectors still gating.
+
+## Capabilities
+
+A vector may list in `requires` the capabilities a runner needs to run it.
+The vocabulary is open, one `<namespace>:<name>` string per capability:
+
+- `alg:<algorithm>`: the engine signs, verifies or negotiates this
+  algorithm. The names are the identifiers of go-zk-circuits
+  `pkg/sigalg/algorithms.json`: the fully-specified `id` (`ESP384`,
+  RFC 9864) or its JOSE name (`ES384`, RFC 7518 section 3.4). Write the
+  form the vector exercises: a JOSE scenario uses the JOSE name.
+- `crv:<curve>`: the engine generates or uses keys on this curve; the
+  name is the JWK `crv` value (`P-256`, `P-384`).
+
+Each runner declares the capabilities it supports. It runs a vector only
+when the declared set covers every entry of `requires`; otherwise it does
+not run the vector and reports it as not run, naming the missing
+capabilities. A vector without `requires` always runs. A runner must not
+count a vector it did not run as passed, and must not declare a
+capability before every vector requiring it passes.
 
 ## Execution
 
@@ -77,8 +97,9 @@ next matching step may satisfy.
 ## Reporting
 
 A run reports, per vector: pass, fail (with the step that failed and the
-difference), or skipped (with the reason — a vector may declare a runner
-capability it needs in `config`). A run reports counts by provenance, so a
+difference), skipped (with the reason), or not run for missing
+capabilities (with the capabilities missing, see Capabilities). The summary
+counts each. A run reports counts by provenance, so a
 suite that is drifting back toward go-observed scaffolding is visible in the
 summary line. A failing vector is triaged, never retried into green.
 
