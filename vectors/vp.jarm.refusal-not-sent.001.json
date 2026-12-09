@@ -1,16 +1,17 @@
 {
  "id": "vp.jarm.refusal-not-sent.001",
- "description": "A direct_post.jwt request the engine cannot answer encrypted sends NOTHING to the verifier: the request carries no client metadata, so there is no verifier key to encrypt to, and the flow refuses without a POST \u2014 the verifier times out. The refusal goes to the wallet host as the flow error; the response endpoint sees no traffic at all.",
- "provenance": "spec",
+ "description": "A direct_post.jwt request the engine cannot answer encrypted gets the plain error. The request carries no client metadata, so no verifier key encrypts the response. After the consent and the VP token, the engine POSTs error=invalid_request with the request's state to the response endpoint, in OpenID4VP 1.0 section 8.2's form. The refusal goes to the wallet host as the flow error.",
+ "provenance": "policy",
  "generator": {
   "repo": "sirosfoundation/siros-wallet-core",
-  "commit": "d0e3ad6d0fb40235ea5e06370400c216e241cec2",
-  "date": "2026-11-04"
+  "commit": "cb1bc59395ccc06ba85ad8994eb12ea2580de7ca",
+  "date": "2026-12-09"
  },
  "spec_refs": [
-  "OpenID4VP 1.0 section 6.2 with JARM (the response to direct_post.jwt is by construction an encrypted JWT)",
+  "OpenID4VP 1.0 section 8.3.1 (a Wallet unable to generate an encrypted response MAY send an error response without encryption as per Section 8.2)",
   "d.vp.jarm-refusal-not-sent in docs/decisions.md"
  ],
+ "known_divergence": "The Go engine sends nothing (the P0.6 verification), and the verifier times out. d.vp.jarm-refusal-not-sent records the plain error as the intended behaviour; until the Go engine sends it, this vector gates only the Rust runner.",
  "setup": {
   "time": 1700000000,
   "entropy_seed": 42,
@@ -96,7 +97,10 @@
      "method": "POST",
      "url": "https://verifier.example/response",
      "purpose": "DirectPost",
-     "must_refuse": true
+     "form": {
+      "error": "invalid_request",
+      "state": "state-jarm-refusal-001"
+     }
     },
     "reply": {
      "status": 200,
@@ -191,5 +195,5 @@
    }
   }
  ],
- "notes": "The must_refuse on the response endpoint POST is the point of this vector: the engine had the user's consent and a VP token, and still sent nothing \u2014 an unanswered encryption contract leaves the verifier to its timeout, and the flow error (-31006) is the wallet host's to surface. The JWK-less request is the minimal shape; the same rule holds for any key or algorithm the engine cannot use."
+ "notes": "The plain error POST is the point of this vector: the engine had the user's consent and a VP token, cannot encrypt, and tells the verifier invalid_request. The flow error (-31006) stays the wallet host's to surface. The JWK-less request is the minimal shape; the same rule holds for any key or algorithm the engine cannot use."
 }
