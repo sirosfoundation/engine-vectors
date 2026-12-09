@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "SIROS engine test vector",
-  "description": "An engine-level transcript: what the wallet engine sends and is asked, what the world answers, and what must come of it. One JSON file per scenario, loaded by the Go and Rust vector runners.",
+  "description": "An engine-level transcript: what the wallet engine sends and is asked, what the world answers, and what must come of it. One JSON file per scenario, loaded by the engines' vector runners.",
   "type": "object",
   "required": [
     "id",
@@ -70,6 +70,15 @@
     "known_divergence": {
       "type": "string",
       "description": "A recorded disagreement between the engines, with a link to the issue and the intended behaviour."
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*:[^\\s]+$"
+      },
+      "uniqueItems": true,
+      "description": "Capabilities the runner must support to run the vector, in the open vocabulary of docs/runner-contract.md: alg:<algorithm> (the fully-specified identifier or the JOSE name, e.g. alg:ESP384, alg:ES384) and crv:<curve> (e.g. crv:P-384). A runner that lacks one skips the vector and reports the missing capabilities; a vector without requires always runs."
     },
     "config": {
       "type": "object",
