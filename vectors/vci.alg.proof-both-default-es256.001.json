@@ -1,7 +1,7 @@
 {
  "id": "vci.alg.proof-both-default-es256.001",
  "description": "An issuer that accepts ES256 and ES384 proofs, a wallet that holds keys of both: with the default preference (hardware ES256 first) the engine asks for an ES256 key and signature.",
- "provenance": "spec",
+ "provenance": "policy",
  "generator": {
   "repo": "sirosfoundation/siros-wallet-core",
   "commit": "87c088427a30b901ba6558eef64dcc8ab9489431",
@@ -10,7 +10,8 @@
  "spec_refs": [
   "OpenID4VCI 1.0 appendix F.1 (proof_signing_alg_values_supported: the algorithms the issuer accepts for the jwt proof)",
   "RFC 7518 section 3.4 (ES384: ECDSA using P-384 and SHA-384)",
-  "siros-wallet-core#270 design rules (negotiate from what the peer advertises; never sign with an algorithm it did not list)"
+  "siros-wallet-core#270 design rules (negotiate from what the peer advertises; never sign with an algorithm it did not list)",
+  "siros-wallet-core#270 (ES256 hardware and ES384 software keys side by side; the wallet's preference order, ES256 first by default, picks among the algorithms both sides support)"
  ],
  "setup": {
   "time": 1700000000,
