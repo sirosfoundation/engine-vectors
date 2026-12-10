@@ -1,0 +1,383 @@
+{
+ "id": "vci.alg.issuer-auth-es384.001",
+ "description": "The issuance-side MSO signed with COSE -35: the mDL configuration accepts ES256 and ES384 proofs and the wallet's default preference keeps the hardware ES256 device key (the mixed pair), while the issuer answers the credential request with the base64url IssuerSigned mdoc whose issuerAuth is the COSE_Sign1 over the tagged MSO \u2014 protected header {alg: -35} (ES384, RFC 9053 section 2.1), the P-384 docsigner certificate in x5chain, a 96-byte r || s signature \u2014 and the flow completes carrying the credential verbatim. The issuerAuth verification is the wallet stack's (siros-mdoc: the alg from the protected header, the message hash digest_for(ES384), wallet-core #330/#337); the engine is issuance-blind to the credential body, so what this vector pins is the wire form and the completion.",
+ "provenance": "spec",
+ "generator": {
+  "repo": "sirosfoundation/siros-wallet-core",
+  "commit": "92f28225f6888ddd535d4ed85e47463c8b5630a2",
+  "date": "2026-12-10"
+ },
+ "spec_refs": [
+  "ISO/IEC 18013-5 section 9.1.2.4 (the issuerAuth COSE_Sign1 over the MSO)",
+  "ISO/IEC 18013-5 section 8.3.2.1.2.2 (the IssuerSigned structure: nameSpaces, issuerAuth)",
+  "RFC 9053 section 2.1 (ES384: COSE algorithm -35; the signature is 96 bytes)",
+  "RFC 9052 section 4.4 (the Sig_structure: ['Signature1', protected, external_aad, payload])",
+  "RFC 9360 section 2 (x5chain: the docsigner certificate in the unprotected header)",
+  "OpenID4VCI 1.0 appendix A.2 (the mdoc format profile: the credential response carries the base64url IssuerSigned)"
+ ],
+ "setup": {
+  "time": 1700000000,
+  "entropy_seed": 42,
+  "pdp": {
+   "trusted": true,
+   "decision": "in the registry"
+  }
+ },
+ "script": [
+  {
+   "wmp_in": {
+    "method": "wmp.flow.start",
+    "params": {
+     "flow_id": "flow-vci-alg-issuer-auth-es384-001",
+     "flow_type": "oid4vci",
+     "params": {
+      "credential_issuer": "https://issuer.example",
+      "credential_configuration_ids": [
+       "org.iso.18013.5.1.mDL"
+      ],
+      "grants": {
+       "urn:ietf:params:oauth:grant-type:pre-authorized_code": {
+        "pre-authorized_code": "preauth-issuer-auth-001"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "GET",
+     "url": "https://issuer.example/.well-known/openid-credential-issuer",
+     "purpose": "IssuerMetadata"
+    },
+    "reply": {
+     "status": 200,
+     "content_type": "application/json",
+     "body": {
+      "credential_issuer": "https://issuer.example",
+      "authorization_servers": [
+       "https://as.example"
+      ],
+      "credential_configurations_supported": {
+       "org.iso.18013.5.1.mDL": {
+        "scope": "openid",
+        "format": "mso_mdoc",
+        "doctype": "org.iso.18013.5.1.mDL",
+        "proof_types_supported": {
+         "jwt": {
+          "proof_signing_alg_values_supported": [
+           "ES256",
+           "ES384"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "GET",
+     "url": "https://as.example/.well-known/oauth-authorization-server",
+     "purpose": "AsMetadata"
+    },
+    "reply": {
+     "status": 200,
+     "body": {
+      "issuer": "https://as.example",
+      "token_endpoint": "https://as.example/token"
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "POST",
+     "url": "https://as.example/token",
+     "purpose": "Token",
+     "form": {
+      "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
+      "pre-authorized_code": "preauth-issuer-auth-001"
+     }
+    },
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "at-issuer-auth-001",
+      "token_type": "Bearer",
+      "c_nonce": "nonce-issuer-auth-001"
+     }
+    }
+   }
+  },
+  {
+   "host_ask": {
+    "expect": {
+     "kind": "signing_key",
+     "inputs": {
+      "algorithm": "ES256"
+     }
+    },
+    "answer": {
+     "value": {
+      "jwk": {
+       "kty": "EC",
+       "crv": "P-256",
+       "x": "ktT77AqMntawPyU772lBg8nd7cwENrYyOL_KWbYN8Jc",
+       "y": "67lPXEq5gJdimDYD0AacxLfRfIm2-fSNd3HBqyXXvBI"
+      }
+     }
+    }
+   }
+  },
+  {
+   "host_ask": {
+    "expect": {
+     "kind": "sign",
+     "inputs": {
+      "algorithm": "ES256"
+     }
+    },
+    "answer": {
+     "value": {
+      "signature": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39,
+       40,
+       41,
+       42,
+       43,
+       44,
+       45,
+       46,
+       47,
+       48,
+       49,
+       50,
+       51,
+       52,
+       53,
+       54,
+       55,
+       56,
+       57,
+       58,
+       59,
+       60,
+       61,
+       62,
+       63,
+       64
+      ]
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "POST",
+     "url": "https://issuer.example/credential",
+     "purpose": "Credential",
+     "json": {
+      "credential_configuration_id": "org.iso.18013.5.1.mDL",
+      "proofs": {
+       "jwt": [
+        "*"
+       ]
+      }
+     }
+    },
+    "reply": {
+     "status": 200,
+     "body": {
+      "credential": "ompuYW1lU3BhY2VzoXFvcmcuaXNvLjE4MDEzLjUuMYHYGFhRpGhkaWdlc3RJRABmcmFuZG9tUBERERERERERERERERERERFxZWxlbWVudElkZW50aWZpZXJqZ2l2ZW5fbmFtZWxlbGVtZW50VmFsdWVjQWRhamlzc3VlckF1dGiERKEBOCKhGCFZAeIwggHeMIIBZKADAgECAhRuy0NXXpz-_p_Qfmwkcarn0WMjpTAKBggqhkjOPQQDAzA-MR0wGwYDVQQDDBRlczM4NC1pc3N1ZXIuZXhhbXBsZTEdMBsGA1UECgwUU0lST1MgRW5naW5lIFZlY3RvcnMwHhcNMjYwMTAxMDAwMDAwWhcNMjgwMTAxMDAwMDAwWjA-MR0wGwYDVQQDDBRlczM4NC1pc3N1ZXIuZXhhbXBsZTEdMBsGA1UECgwUU0lST1MgRW5naW5lIFZlY3RvcnMwdjAQBgcqhkjOPQIBBgUrgQQAIgNiAASRMnI_YpKwEGGdviSNaYwXtYdWxjnnFQ-BvuTrisNyNq0KGhnWe-MqZiY-HlJNEpyYzTB4xVTYMqxgPEMmQQ_2FmJFm0Hx899dvMg1mP98XthBHKc1Z50cTLMAk5fZ7yyjIzAhMB8GA1UdEQQYMBaCFGVzMzg0LWlzc3Vlci5leGFtcGxlMAoGCCqGSM49BAMDA2gAMGUCMBb0El3rPR_dGXRJYLYkqy-CHVKmb7OIcUDGtmThlLiyyuxrtjcRgHSQZZLd6lLE0wIxAMkn1GmbPVYNIuK-iSWLRJu2DuonvwUR3ZqmTp7sIiGixThGITXlZygDaJD9cKEhglkBXNgYWQFXpmd2ZXJzaW9uYzEuMG9kaWdlc3RBbGdvcml0aG1nU0hBLTI1Nmdkb2NUeXBldW9yZy5pc28uMTgwMTMuNS4xLm1ETGx2YWx1ZURpZ2VzdHOhcW9yZy5pc28uMTgwMTMuNS4xoQBYIH4pwhFOWAqS-jYblPAN8Q8n7mkG0qmmcWOAX7175LS5bWRldmljZUtleUluZm-haWRldmljZUtleaQBAiABIVggktT77AqMntawPyU772lBg8nd7cwENrYyOL_KWbYN8JciWCDruU9cSrmAl2KYNgPQBpzEt9F8ibb59I13ccGrJde8Emx2YWxpZGl0eUluZm-jZnNpZ25lZMB0MjAyNi0xMi0xMFQwMDowMDowMFppdmFsaWRGcm9twHQyMDI2LTEyLTEwVDAwOjAwOjAwWmp2YWxpZFVudGlswHQyMDI3LTEyLTEwVDAwOjAwOjAwWlhgBlGZtP2aLFxuTOEKGXZSHbX7T7I_VP7LcWMajfmPE1glcd_hmqzxtlrjUyHBKuadSRnIWHfC11BdugTXGkjuL3vKsp1IPZ4msKFbVUKvzwZfV6fIKU5gdhHHVjWyowJc",
+      "notification_id": "notif-issuer-auth-es384-001"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-issuer-auth-es384-001",
+      "step": "parsing_offer"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-issuer-auth-es384-001",
+      "step": "offer_parsed"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-issuer-auth-es384-001",
+      "step": "fetching_metadata"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-issuer-auth-es384-001",
+      "step": "metadata_fetched"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-issuer-auth-es384-001",
+      "step": "as_discovered"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-issuer-auth-es384-001",
+      "step": "evaluating_trust"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-issuer-auth-es384-001",
+      "step": "trust_evaluated"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-issuer-auth-es384-001",
+      "step": "exchanging_token"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-issuer-auth-es384-001",
+      "step": "token_obtained"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-issuer-auth-es384-001",
+      "step": "requesting_credential"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-issuer-auth-es384-001",
+      "step": "credential_received"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.complete",
+     "params": {
+      "flow_id": "flow-vci-alg-issuer-auth-es384-001",
+      "result": {
+       "credential": "ompuYW1lU3BhY2VzoXFvcmcuaXNvLjE4MDEzLjUuMYHYGFhRpGhkaWdlc3RJRABmcmFuZG9tUBERERERERERERERERERERFxZWxlbWVudElkZW50aWZpZXJqZ2l2ZW5fbmFtZWxlbGVtZW50VmFsdWVjQWRhamlzc3VlckF1dGiERKEBOCKhGCFZAeIwggHeMIIBZKADAgECAhRuy0NXXpz-_p_Qfmwkcarn0WMjpTAKBggqhkjOPQQDAzA-MR0wGwYDVQQDDBRlczM4NC1pc3N1ZXIuZXhhbXBsZTEdMBsGA1UECgwUU0lST1MgRW5naW5lIFZlY3RvcnMwHhcNMjYwMTAxMDAwMDAwWhcNMjgwMTAxMDAwMDAwWjA-MR0wGwYDVQQDDBRlczM4NC1pc3N1ZXIuZXhhbXBsZTEdMBsGA1UECgwUU0lST1MgRW5naW5lIFZlY3RvcnMwdjAQBgcqhkjOPQIBBgUrgQQAIgNiAASRMnI_YpKwEGGdviSNaYwXtYdWxjnnFQ-BvuTrisNyNq0KGhnWe-MqZiY-HlJNEpyYzTB4xVTYMqxgPEMmQQ_2FmJFm0Hx899dvMg1mP98XthBHKc1Z50cTLMAk5fZ7yyjIzAhMB8GA1UdEQQYMBaCFGVzMzg0LWlzc3Vlci5leGFtcGxlMAoGCCqGSM49BAMDA2gAMGUCMBb0El3rPR_dGXRJYLYkqy-CHVKmb7OIcUDGtmThlLiyyuxrtjcRgHSQZZLd6lLE0wIxAMkn1GmbPVYNIuK-iSWLRJu2DuonvwUR3ZqmTp7sIiGixThGITXlZygDaJD9cKEhglkBXNgYWQFXpmd2ZXJzaW9uYzEuMG9kaWdlc3RBbGdvcml0aG1nU0hBLTI1Nmdkb2NUeXBldW9yZy5pc28uMTgwMTMuNS4xLm1ETGx2YWx1ZURpZ2VzdHOhcW9yZy5pc28uMTgwMTMuNS4xoQBYIH4pwhFOWAqS-jYblPAN8Q8n7mkG0qmmcWOAX7175LS5bWRldmljZUtleUluZm-haWRldmljZUtleaQBAiABIVggktT77AqMntawPyU772lBg8nd7cwENrYyOL_KWbYN8JciWCDruU9cSrmAl2KYNgPQBpzEt9F8ibb59I13ccGrJde8Emx2YWxpZGl0eUluZm-jZnNpZ25lZMB0MjAyNi0xMi0xMFQwMDowMDowMFppdmFsaWRGcm9twHQyMDI2LTEyLTEwVDAwOjAwOjAwWmp2YWxpZFVudGlswHQyMDI3LTEyLTEwVDAwOjAwOjAwWlhgBlGZtP2aLFxuTOEKGXZSHbX7T7I_VP7LcWMajfmPE1glcd_hmqzxtlrjUyHBKuadSRnIWHfC11BdugTXGkjuL3vKsp1IPZ4msKFbVUKvzwZfV6fIKU5gdhHHVjWyowJc",
+       "deferred": false
+      }
+     }
+    }
+   }
+  }
+ ],
+ "notes": "The credential bytes are real: built with an independent implementation (python 3 cryptography 43.0.0 + cbor2) over the key and protected header of the COSE WG example ECDSA-sig-02 ('ECDSA - P-384 - sign1', github.com/cose-wg/Examples ecdsa-examples/ecdsa-sig-02.json) \u2014 the published P-384 key signs, {1: -35} = h'A1013822' is the example's protected header, and the 96-byte r || s signature was verified back under the example's published public key over the RFC 9052 4.4 Sig_structure. The docsigner certificate is a self-signed P-384 certificate (CN es384-issuer.example) generated for this vector, as the leaf certificates of the request-object vectors were. The MSO's deviceKey is the P-256 key of the signing_key answer \u2014 the mixed P-384-issuer / P-256-device pair the wallet-core #270 decisions expect \u2014 and the valueDigests entry matches the tag-24-wrapped IssuerSignedItem. The issuer's proof list carries both ES256 and ES384 (the wallet's default preference picks ES256); the issuerAuth's -35 is the issuer's own choice, orthogonal to the proof negotiation.",
+ "requires": [
+  "alg:ES384",
+  "crv:P-384"
+ ]
+}
