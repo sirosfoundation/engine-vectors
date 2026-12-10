@@ -1,0 +1,54 @@
+{
+ "id": "error-invitation-consumed",
+ "description": "A nonce that an earlier create consumed is refused as consumed, not as unknown.",
+ "provenance": "spec",
+ "generator": {
+  "repo": "sirosfoundation/wmp",
+  "commit": "f62f7197ffa16d07a278fe58faccb817a5a364d9",
+  "date": "2026-12-10"
+ },
+ "spec_refs": [
+  "WMP Invitation section 2.4 (consuming marks the nonce consumed in the store — a tombstone, not a deletion — so a replay is told from an unknown nonce)",
+  "WMP Invitation section 5.2 (a consumed tombstone is answered -31002 with data.reason invitation_consumed)",
+  "wmp issue #90 (PR #98)"
+ ],
+ "setup": {
+  "time": 1700000000,
+  "invitation_store": {
+   "inv-7f3a9b2c4e5d6f1a": {
+    "state": "consumed",
+    "expires_at": 1700003600
+   }
+  }
+ },
+ "input": {
+  "jsonrpc": "2.0",
+  "id": "msg-inv-001",
+  "method": "wmp.session.create",
+  "params": {
+   "wmp": {
+    "version": "0.1",
+    "sender": "did:key:z6MkpTHR8VNs5zAqHJirMbFdV"
+   },
+   "participants": [
+    "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK"
+   ],
+   "invitation_nonce": "inv-7f3a9b2c4e5d6f1a",
+   "security": {
+    "mode": "tls"
+   }
+  }
+ },
+ "expected_error": {
+  "jsonrpc": "2.0",
+  "id": "msg-inv-001",
+  "error": {
+   "code": -31002,
+   "message": "Not authorized",
+   "data": {
+    "reason": "invitation_consumed"
+   }
+  }
+ },
+ "notes": "Synced from sirosfoundation/wmp vectors/errors.json (error-invitation-consumed) at f62f719. The nonce was consumed by an earlier create; the tombstone is kept until expires_at, so the replay is distinguishable from a nonce that was never issued and is refused as consumed (data.reason invitation_consumed), never as invalid or expired. A responder MUST NOT make a consumed nonce valid again (WMP Invitation 5.2, store failure)."
+}

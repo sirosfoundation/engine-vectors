@@ -54,8 +54,10 @@ capability before every vector requiring it passes.
 
 ## Execution
 
-A vector is a script of steps, executed in order against one engine instance
-built from `config`, with the world built from `setup`.
+A vector is a script of steps, executed in order against one engine
+instance built from `config`, with the world built from `setup` — unless it
+is a JSON-RPC vector (the next section), which carries `input` and
+`expected_error` instead of a `script`.
 
 - **`wmp_in`** — deliver the message to the engine, exactly as the wallet
   host would. On the Rust engine this is `handle_request_sync` with the
@@ -84,6 +86,39 @@ between two `wmp_in`/`wmp_out` steps, in arrival order. A step that expects
 an event and does not see it before the next `wmp_in` fails the vector; a
 step whose expectations are met is consumed and removed from the set the
 next matching step may satisfy.
+
+## The JSON-RPC vectors
+
+A vector that carries `input` and `expected_error` instead of a `script` is
+a JSON-RPC vector — the responder-level shape this bundle shares with the
+`wmp` repository's `rpc` kind: one request in, one refusal out. The wallet
+host is the initiator; the engine is the responder.
+
+- `setup` builds the world the engine answers from: the session record —
+  its negotiated capabilities, its participants, the principal it is bound
+  to (WMP Core 8.7.1) —, the invitation store (a nonce and its state), and
+  the flows the session already ran. A runner that cannot build a state a
+  vector names does not run the vector and reports it as not run, naming
+  what it lacks.
+- `input` is delivered whole — the JSON-RPC envelope exactly as the wallet
+  host sends it — the way a `wmp_in` step is delivered: on the Rust engine
+  `handle_request_sync`, with the principal from `setup`.
+- The engine answers `input` with the JSON-RPC error response
+  `expected_error`: the same correlation `id` (the engine answers the very
+  request), the same `code`, the `message` of the code, and the `data`
+  members compared like every JSON member below — by presence and value,
+  extra members allowed. The refusal is the whole of the asserted
+  behaviour: the side effects a clause demands around it — a terminal
+  `wmp.flow.error` notification, a report to the verifier — are named in the
+  vector's `notes`, not asserted here.
+- Every `code` an `expected_error` names is one of the codes of WMP Core
+  Section 3.8: the WMP range -31000 to -31099 (base and `wmp` profile
+  alike) or a JSON-RPC 2.0 code its table lists. -31021 is reserved —
+  assigned to no meaning — and MUST NOT be expected.
+- Structural checks are part of the run: `input` and `expected_error` are
+  each a structurally valid WMP message (the envelope of Core 3.1, the
+  error object of Core 3.8). An implementation MAY also run the vector
+  against a peer — the same `input`, the same `expected_error`.
 
 ## Comparison
 

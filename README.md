@@ -8,7 +8,9 @@ This repository is language-neutral and engine-neutral. It holds the
 scenario. WMP wire vectors stay in the
 [wmp](https://github.com/sirosfoundation/wmp) repository; what lives here is
 one level up — the HTTP the engine sends, the world's answers, the sub-flows
-it asks the wallet host for, and what must come of it.
+it asks the wallet host for, and what must come of it — except the
+responder-level refusals the engine itself must produce, which this bundle
+carries as JSON-RPC vectors (below).
 
 Runners live with their engines. The only one today is `engine-conformance`
 in [siros-wallet-core](https://github.com/sirosfoundation/siros-wallet-core),
@@ -28,6 +30,23 @@ configured path when the environment says one
 validate every vector against `vector-schema.json` before running it and
 refuse the file on schema violations — an unvalidated vector is a typo away
 from testing nothing.
+
+## The JSON-RPC vectors
+
+The engine is not only an HTTP client and a sub-flow requester — it is also
+a WMP responder for its host: the orchestrator that answers the flows the
+host starts and the messages it routes. The refusals a responder must
+produce are wired in the
+[wmp](https://github.com/sirosfoundation/wmp) repository and tested there
+harness-level; this bundle carries the engine-level counterparts as
+JSON-RPC vectors: a vector with `input` (the JSON-RPC request, exactly as
+the wallet host sends it) and `expected_error` (the refusal — the code, the
+message and the selected `data` members) instead of a `script`. Every error
+code is one of the codes of WMP Core Section 3.8, and every expected value
+is copied faithfully from the `wmp` repository's own vectors at a pinned
+revision recorded in [`vectors/PROVENANCE.txt`](vectors/PROVENANCE.txt) —
+see [docs/runner-contract.md](docs/runner-contract.md) for how a runner
+executes the kind.
 
 ## The provenance rules
 

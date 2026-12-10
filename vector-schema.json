@@ -1,14 +1,35 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "SIROS engine test vector",
-  "description": "An engine-level transcript: what the wallet engine sends and is asked, what the world answers, and what must come of it. One JSON file per scenario, loaded by the engines' vector runners.",
+  "description": "An engine-level scenario: a transcript of steps \u2014 what the wallet engine sends and is asked, what the world answers, and what must come of it \u2014 or a JSON-RPC vector: one request in, the refusal out. One JSON file per scenario, loaded by the engines' vector runners.",
   "type": "object",
   "required": [
     "id",
     "description",
     "provenance",
-    "generator",
-    "script"
+    "generator"
+  ],
+  "oneOf": [
+    {
+      "description": "A transcript vector: a script of steps run against one engine instance.",
+      "required": [
+        "script"
+      ],
+      "properties": {
+        "input": false,
+        "expected_error": false
+      }
+    },
+    {
+      "description": "A JSON-RPC vector (the rpc kind): one request in, the refusal out.",
+      "required": [
+        "input",
+        "expected_error"
+      ],
+      "properties": {
+        "script": false
+      }
+    }
   ],
   "properties": {
     "id": {
@@ -94,6 +115,12 @@
       "items": {
         "$ref": "#/$defs/step"
       }
+    },
+    "input": {
+      "$ref": "#/$defs/rpc_request"
+    },
+    "expected_error": {
+      "$ref": "#/$defs/rpc_error_response"
     },
     "notes": {
       "type": "string"
@@ -330,6 +357,65 @@
       },
       "additionalProperties": false,
       "description": "A message from the engine to the wallet host: the flow result, progress or error."
+    },
+    "rpc_request": {
+      "type": "object",
+      "description": "The JSON-RPC 2.0 request of a rpc-kind vector, exactly as the wallet host sends it into the engine (WMP Core 3.1): the envelope members jsonrpc, id, method and params.",
+      "required": [
+        "jsonrpc",
+        "method"
+      ],
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "description": "The request's correlation id. Absent on a notification; every rpc vector carries one, since only a request is answered."
+        },
+        "method": {
+          "type": "string",
+          "description": "A WMP method, e.g. wmp.message.deliver."
+        },
+        "params": {
+          "description": "The method params as the wallet host sends them."
+        }
+      }
+    },
+    "rpc_error_response": {
+      "type": "object",
+      "description": "The JSON-RPC 2.0 error response the engine answers the request with, in the envelope of wmp-core 3.8's error object: the correlated id, the code, its message and the data members.",
+      "required": [
+        "jsonrpc",
+        "error"
+      ],
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "description": "The request's correlation id, echoed: the engine answers the very request, never another."
+        },
+        "error": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "integer",
+              "description": "One of the codes of WMP Core section 3.8: a code of the WMP range -31000 to -31099 (the base protocol and the wmp profile alike), or a JSON-RPC 2.0 code its table lists (-32700 to -32603). -31021 is reserved \u2014 assigned to no meaning \u2014 so no vector may expect it."
+            },
+            "message": {
+              "type": "string",
+              "description": "The standard message of the code (WMP Core 3.8), e.g. 'Capability not supported'."
+            },
+            "data": {
+              "description": "The additional context the code carries, compared like every JSON member (docs/runner-contract.md): by presence and value \u2014 the members the vector names, and whatever else the responder adds beside them. A refusal the clause demands to echo nothing of the offending params carries no data."
+            }
+          }
+        }
+      }
     }
   }
 }

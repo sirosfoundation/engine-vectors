@@ -1,0 +1,35 @@
+# Provenance of the JSON-RPC vectors
+
+The December 2026 sync (engine-vectors issue #5) authors the bundle's first
+JSON-RPC vectors — the eight `error-*` and `flow-*` cases — from the WMP
+repository's own vectors, copied faithfully at a pinned revision:
+
+    repository:  sirosfoundation/wmp
+    revision:    f62f7197ffa16d07a278fe58faccb817a5a364d9
+                 (2026-12-10, "spec(webauthn): the credential key algorithm
+                 follows the registry's negotiation rule (#93)"; origin/main
+                 cd8b5960197c93a3765c16f26728fde7b4fdb6b8 plus #93 — the
+                 December 2026 issue triage PRs #97, #98, #99, #100, #101 and
+                 #102 are all in)
+    sources:     vectors/errors.json — the seven error vectors
+                 vectors/flow-lifecycle.json —
+                   flow-select-credentials-refused-selection-handle
+
+Each vector's `generator` names this repository and revision; each
+`notes` names the source file and vector id it was copied from; each
+`spec_refs` cites the clause that demands the refusal.
+
+A sync is a deliberate, reviewed act, never a side effect: an expected value
+changes only when the `wmp` repository's vectors change at a new pinned
+revision, never by regenerating against an engine. The structural checks
+stay in the `wmp` repository (`tests/test_vectors.py`,
+`tests/test_schemas.py`); what this bundle asserts is the engine's own
+answer.
+
+Removed by the same sync (wmp #102, breaking): the `selection_handle` and
+`credentials_to_include` members, and with them the seven
+`flow-select-credentials-refused-*handle*` vectors of the earlier draft.
+This bundle never carried them — the sweep confirmed zero pre-existing
+`flow-*`/`error-*` files — and nothing here may reintroduce them: a
+selection is `{query_id}` and nothing else (WMP OpenID4x section 3.2.3.1),
+and the wallet keys its recorded selection on the `oid4vp` flow id.

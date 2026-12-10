@@ -1,0 +1,60 @@
+{
+ "id": "error-deliver-sender-not-principal",
+ "description": "A deliver whose wmp.sender is not the session's authenticated principal is refused.",
+ "provenance": "spec",
+ "generator": {
+  "repo": "sirosfoundation/wmp",
+  "commit": "f62f7197ffa16d07a278fe58faccb817a5a364d9",
+  "date": "2026-12-10"
+ },
+ "spec_refs": [
+  "WMP Core section 5.1 (wmp.sender MUST equal the participant identifier of the authenticated principal the session is bound to; a differing sender is refused -31002 and neither stored nor forwarded)",
+  "WMP Core section 8.7.1 (the session is bound to the authenticated principal of the transport)",
+  "wmp issue #74 (PR #100)"
+ ],
+ "setup": {
+  "time": 1700000000,
+  "session": {
+   "ses-a1b2c3d4": {
+    "version": "0.1",
+    "security": {
+     "mode": "tls"
+    },
+    "principal": "x509:san:dns:alice.example.com",
+    "participants": [
+     "x509:san:dns:alice.example.com",
+     "x509:san:dns:bob.example.com"
+    ],
+    "capabilities_negotiated": [
+     "messaging"
+    ]
+   }
+  }
+ },
+ "input": {
+  "jsonrpc": "2.0",
+  "id": "msg-snd-001",
+  "method": "wmp.message.deliver",
+  "params": {
+   "wmp": {
+    "version": "0.1",
+    "session_id": "ses-a1b2c3d4",
+    "sender": "x509:san:dns:mallory.example.com"
+   },
+   "to": [
+    "x509:san:dns:bob.example.com"
+   ],
+   "content_type": "text/plain",
+   "body": "Hello"
+  }
+ },
+ "expected_error": {
+  "jsonrpc": "2.0",
+  "id": "msg-snd-001",
+  "error": {
+   "code": -31002,
+   "message": "Not authorized"
+  }
+ },
+ "notes": "Synced from sirosfoundation/wmp vectors/errors.json (error-deliver-sender-not-principal) at f62f719. Session ses-a1b2c3d4 is bound to x509:san:dns:alice.example.com (section 8.7.1) and the transport authenticates that principal; the deliver claims a different sender. The message is neither stored nor forwarded. Bob is a participant of the session and the recipient check is not what refuses this deliver: the sender check runs first, so the refusal is -31002 and not -31008."
+}

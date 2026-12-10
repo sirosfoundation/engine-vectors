@@ -1,0 +1,70 @@
+{
+ "id": "error-flow-start-id-in-use",
+ "description": "A wmp.flow.start whose flow_id the session already used is refused and the flow is left alone.",
+ "provenance": "spec",
+ "generator": {
+  "repo": "sirosfoundation/wmp",
+  "commit": "f62f7197ffa16d07a278fe58faccb817a5a364d9",
+  "date": "2026-12-10"
+ },
+ "spec_refs": [
+  "WMP Core section 6.2 wmp.flow.start (a responder refuses a start whose flow_id was already used in the session, live or ended, with -31006 and data {\"reason\": \"flow_id_in_use\", \"retryable\": false}; it does not replace, restart or otherwise touch the flow that holds the id)",
+  "WMP Core section 6.1 (the flow lifecycle and its terminal states)",
+  "WMP Core section 3.8 (-31006 Flow error: details in data; the retryable flag, section 6.2.1)",
+  "wmp issue #83 (PR #100)"
+ ],
+ "setup": {
+  "time": 1700000000,
+  "session": {
+   "ses-a1b2c3d4": {
+    "version": "0.1",
+    "security": {
+     "mode": "tls"
+    },
+    "principal": "x509:san:dns:alice.example.com",
+    "participants": [
+     "x509:san:dns:alice.example.com"
+    ],
+    "capabilities_negotiated": [
+     "flows",
+     "oid4vp"
+    ]
+   }
+  },
+  "flows": {
+   "ses-a1b2c3d4": {
+    "flow-1": {
+     "flow_type": "oid4vp",
+     "state": "in_progress"
+    }
+   }
+  }
+ },
+ "input": {
+  "jsonrpc": "2.0",
+  "id": "flow-dup-001",
+  "method": "wmp.flow.start",
+  "params": {
+   "wmp": {
+    "version": "0.1",
+    "session_id": "ses-a1b2c3d4",
+    "sender": "x509:san:dns:alice.example.com"
+   },
+   "flow_type": "oid4vp",
+   "flow_id": "flow-1"
+  }
+ },
+ "expected_error": {
+  "jsonrpc": "2.0",
+  "id": "flow-dup-001",
+  "error": {
+   "code": -31006,
+   "message": "Flow error",
+   "data": {
+    "reason": "flow_id_in_use",
+    "retryable": false
+   }
+  }
+ },
+ "notes": "Synced from sirosfoundation/wmp vectors/errors.json (error-flow-start-id-in-use) at f62f719. flow-1 is live in ses-a1b2c3d4. It is not replaced, restarted or otherwise touched; the refusal answers the start request itself, so no wmp.flow.error notification and no progress goes out for the refused start. retryable is false (section 6.2.1): the initiator picks a fresh flow_id, it does not resend."
+}
