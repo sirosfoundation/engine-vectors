@@ -18,15 +18,32 @@ siros-wallet-core. The Go runner planned for go-wallet-backend
 ## Capabilities
 
 A vector may list in `requires` the capabilities a runner needs to run it.
-The vocabulary is open, one `<namespace>:<name>` string per capability:
+The vocabulary is open, one `<namespace>:<name>` string per capability. The
+names are those of the algorithm registry of the wmp core specification
+(section 5.4a): every algorithm is data — named by an identifier, carried
+with its key parameters — so a capability names an algorithm, a curve or a
+key type, and never a byte size.
 
 - `alg:<algorithm>`: the engine signs, verifies or negotiates this
   algorithm. The names are the identifiers of go-zk-circuits
   `pkg/sigalg/algorithms.json`: the fully-specified `id` (`ESP384`,
   RFC 9864) or its JOSE name (`ES384`, RFC 7518 section 3.4). Write the
-  form the vector exercises: a JOSE scenario uses the JOSE name.
+  form the vector exercises: a JOSE scenario uses the JOSE name. For
+  Ed448 that is the fully-specified `Ed448` of RFC 9864 section 2.2 (the
+  polymorphic `EdDSA` is deprecated); for ML-DSA it is `ML-DSA-44`,
+  `ML-DSA-65` or `ML-DSA-87` (RFC 9964 section 5).
 - `crv:<curve>`: the engine generates or uses keys on this curve; the
-  name is the JWK `crv` value (`P-256`, `P-384`).
+  name is the JWK `crv` value (`P-256`, `P-384`, `Ed448`; RFC 8037
+  section 2).
+- `kty:<key type>`: the engine generates or uses keys of this JWK key
+  type; the name is the JWK `kty` value. This is the key-form capability
+  for the types whose parameters name no curve: AKP (RFC 9964 section 3)
+  carries the REQUIRED `alg` and the public key in `pub`, so it has no
+  `crv` to require. An ML-DSA vector requires `kty:AKP` beside the
+  `alg:` of its parameter set — `alg:ML-DSA-65` with `kty:AKP` is the
+  complete key form (the RFC 7638 thumbprint of an AKP key runs over
+  `alg`, `kty`, `pub`, RFC 9964 section 6). The curve-named types (`EC`,
+  `OKP`) are required by their `crv:` alone.
 
 Each runner declares the capabilities it supports. It runs a vector only
 when the declared set covers every entry of `requires`; otherwise it does
