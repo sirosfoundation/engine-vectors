@@ -1,0 +1,62 @@
+{
+ "id": "error-invitation-join-session-mismatch",
+ "description": "A join create whose join_session_id differs from the session the invitation names is refused and spends the nonce.",
+ "provenance": "spec",
+ "generator": {
+  "repo": "sirosfoundation/wmp",
+  "commit": "f62f7197ffa16d07a278fe58faccb817a5a364d9",
+  "date": "2026-12-10"
+ },
+ "spec_refs": [
+  "WMP Invitation section 5.3 (the responder stores the invitation's session id with the nonce and uses that stored value; a join_session_id that differs is refused -31002 with data.reason invalid_invitation_nonce)",
+  "WMP Invitation section 5.2 rule 2 (the refusal rests on the request, so the nonce is spent)",
+  "wmp issue #90 (PR #98)"
+ ],
+ "setup": {
+  "time": 1700000000,
+  "invitation_store": {
+   "inv-9a8b7c6d5e4f3a2b": {
+    "state": "reserved",
+    "session_id": "ses-join001",
+    "expires_at": 1700003600
+   }
+  },
+  "transport": {
+   "client_certificate": "x509:san:dns:bob.example.com"
+  }
+ },
+ "input": {
+  "jsonrpc": "2.0",
+  "id": "msg-inv-003",
+  "method": "wmp.session.create",
+  "params": {
+   "wmp": {
+    "version": "0.1",
+    "sender": "x509:san:dns:bob.example.com"
+   },
+   "participants": [
+    "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK"
+   ],
+   "invitation_nonce": "inv-9a8b7c6d5e4f3a2b",
+   "join_session_id": "ses-other999",
+   "security": {
+    "mode": "tls"
+   },
+   "auth": {
+    "type": "mtls"
+   }
+  }
+ },
+ "expected_error": {
+  "jsonrpc": "2.0",
+  "id": "msg-inv-003",
+  "error": {
+   "code": -31002,
+   "message": "Not authorized",
+   "data": {
+    "reason": "invalid_invitation_nonce"
+   }
+  }
+ },
+ "notes": "Synced from sirosfoundation/wmp vectors/errors.json (error-invitation-join-session-mismatch) at f62f719. The invitation stored with the nonce names session ses-join001 and the TLS client certificate of x509:san:dns:bob.example.com verifies; join_session_id names ses-other999. The responder uses the stored session id and refuses the mismatch, and the nonce is spent (section 5.2, rule 2). The session a join names is never carried in the wmp.session_id member or the Wmp-Session-Id header (WMP Transport 4.3.1): a create carries no session id of its own."
+}

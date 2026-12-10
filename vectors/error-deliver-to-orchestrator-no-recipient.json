@@ -1,0 +1,61 @@
+{
+ "id": "error-deliver-to-orchestrator-no-recipient",
+ "description": "A wmp.message.deliver request in a session that negotiated messaging and has no recipient is -31008.",
+ "provenance": "spec",
+ "generator": {
+  "repo": "sirosfoundation/wmp",
+  "commit": "f62f7197ffa16d07a278fe58faccb817a5a364d9",
+  "date": "2026-12-10"
+ },
+ "spec_refs": [
+  "WMP Core section 5.1 (a responder that negotiated messaging answers -31008 Participant not found when it has no recipient to deliver to)",
+  "WMP Core section 3.8 (-31008 Participant not found: the referenced participant is not in the session)",
+  "wmp issue #29 (PR #97)"
+ ],
+ "setup": {
+  "time": 1700000000,
+  "session": {
+   "ses-orch002": {
+    "version": "0.1",
+    "security": {
+     "mode": "tls"
+    },
+    "principal": "x509:san:dns:alice.example.com",
+    "participants": [
+     "x509:san:dns:alice.example.com"
+    ],
+    "capabilities_negotiated": [
+     "flows",
+     "sign",
+     "messaging"
+    ]
+   }
+  }
+ },
+ "input": {
+  "jsonrpc": "2.0",
+  "id": "msg-err-008b",
+  "method": "wmp.message.deliver",
+  "params": {
+   "wmp": {
+    "version": "0.1",
+    "session_id": "ses-orch002",
+    "sender": "x509:san:dns:alice.example.com"
+   },
+   "to": [
+    "x509:san:dns:bob.example.com"
+   ],
+   "content_type": "text/plain",
+   "body": "Hello"
+  }
+ },
+ "expected_error": {
+  "jsonrpc": "2.0",
+  "id": "msg-err-008b",
+  "error": {
+   "code": -31008,
+   "message": "Participant not found"
+  }
+ },
+ "notes": "Synced from sirosfoundation/wmp vectors/errors.json (error-deliver-to-orchestrator-no-recipient) at f62f719. Session ses-orch002 negotiated messaging but holds no participant the message can be delivered to. The message is not handed to the flow engine and is not acknowledged. Contrast error-deliver-to-orchestrator-no-participant: the negotiated capabilities pick the code, and only a session that negotiated messaging reaches -31008."
+}
