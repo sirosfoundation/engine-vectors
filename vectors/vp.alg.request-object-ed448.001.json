@@ -1,0 +1,265 @@
+{
+ "id": "vp.alg.request-object-ed448.001",
+ "description": "A request object signed with Ed448 by a OKP (Ed448) verifier key, under the x509_hash client_id scheme: the engine verifies the JWS under the x5c leaf's Ed448 key and checks the hash.",
+ "provenance": "spec",
+ "generator": {
+  "repo": "sirosfoundation/siros-wallet-core",
+  "commit": "24399639a6c1dfa757c12a56d8af40d68fb7ea7e",
+  "date": "2026-12-10"
+ },
+ "spec_refs": [
+  "OpenID4VP 1.0 section 5.2.3 (the x509_hash client_id scheme)",
+  "RFC 7515 section 4.1.6 (x5c)",
+  "RFC 9864 section 2.2 (Ed448: the fully-specified JOSE identifier)",
+  "RFC 8410 (the id-Ed448 SubjectPublicKeyInfo of the leaf certificate)",
+  "wmp-core section 5.4a (the algorithm registry: Ed448 is JWK kty OKP crv Ed448; the negotiation is fail-closed; no surface may assume a signature size)"
+ ],
+ "setup": {
+  "time": 1700000000,
+  "entropy_seed": 42,
+  "pdp": {
+   "trusted": true,
+   "decision": "in the registry"
+  }
+ },
+ "script": [
+  {
+   "wmp_in": {
+    "method": "wmp.flow.start",
+    "params": {
+     "flow_id": "flow-vp-alg-request-object-ed448-001",
+     "flow_type": "oid4vp",
+     "params": {
+      "request_uri": "https://verifier.example/request"
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "GET",
+     "url": "https://verifier.example/request",
+     "purpose": "RequestObject"
+    },
+    "reply": {
+     "status": 200,
+     "body": "eyJ4NWMiOlsiTUlJQlpEQ0I1YUFEQWdFQ0FnVUFvZ1d3WkRBRkJnTXJaWEV3SVRFZk1CMEdBMVVFQXd3V1pXUTBORGd0ZG1WeWFXWnBaWEl1WlhoaGJYQnNaVEFlRncweU5qRXlNREV3TURBd01EQmFGdzB5TnpFeU1ERXdNREF3TURCYU1DRXhIekFkQmdOVkJBTU1GbVZrTkRRNExYWmxjbWxtYVdWeUxtVjRZVzF3YkdVd1F6QUZCZ01yWlhFRE9nQmYxMFNiV2JSaF9Tem5oLXhoYXRScUhhRTBKSVduRGgtS0RxZGRnT2xuZU8zeEpIYWJSc2NHRzlaNFBmSGxEMnpSLWhxLXItZ2xZWUNqSlRBak1DRUdBMVVkRVFRYU1CaUNGbVZrTkRRNExYWmxjbWxtYVdWeUxtVjRZVzF3YkdVd0JRWURLMlZ4QTNNQXN0NUdfM1lOcElWUUZ5SEZLZ3hOLWlzYXpBMUwzQ3hJSm50Ni1WQnV1ZDFVYzRKaXN1YUwtSDFTVDFkcTlxWlpOQ3lNcUM1emRGa0FXYTN0ZC1meXNmS0QtbGtpR2l3a3FBdVVySWhuVTdQNnRCVFB0YzZ2Y3hfdTZSRERfVHhTRTNINUhYVVFSdmRoSlhHNmZTZEc0Q0FBIl0sImtpZCI6InZwLXZlcmlmaWVyLWVkNDQ4IiwidHlwIjoib2F1dGgtYXV0aHotcmVxK2p3dCIsImFsZyI6IkVkNDQ4In0.eyJjbGllbnRfaWQiOiJ4NTA5X2hhc2g6YXYwRHNEeUxpcUw3ZDFWQXZvY2VCQWI5aGRoaEg2RkFtZVdaRUdCb2tBYyIsIm5vbmNlIjoibm9uY2UtdnAtZWQ0NDgtMDAxIiwicmVzcG9uc2VfdXJpIjoiaHR0cHM6Ly92ZXJpZmllci5leGFtcGxlL3Jlc3BvbnNlIiwicmVzcG9uc2VfbW9kZSI6ImRpcmVjdF9wb3N0Iiwic3RhdGUiOiJzdGF0ZS12cC1lZDQ0OC0wMDEiLCJkY3FsX3F1ZXJ5Ijp7ImNyZWRlbnRpYWxzIjpbeyJpZCI6InBpZC1xdWVyeSIsIm1ldGEiOnsidmN0X3ZhbHVlcyI6WyJ1cm46cGlkIl19fV19fQ.r-pdiacRpSU97DF5LnNwgTMFMIkKI6MsFerNmOtIFquI695oqku2n7ZcAcn21BoWMKH9NfzgJfYA7h9cZ0VaXW-8Ro5-IIEi-onxXtwYiScBztJwSV7xtJcdCYF0B24Bi8aU5W9A9L3koDwCWKLrqAoA"
+    }
+   }
+  },
+  {
+   "host_ask": {
+    "expect": {
+     "kind": "match",
+     "inputs": {
+      "flow_id": "flow-vp-alg-request-object-ed448-001",
+      "dcql_query": {
+       "credentials": [
+        {
+         "id": "pid-query",
+         "meta": {
+          "vct_values": [
+           "urn:pid"
+          ]
+         }
+        }
+       ]
+      },
+      "verifier": {
+       "client_id": "x509_hash:av0DsDyLiqL7d1VAvoceBAb9hdhhH6FAmeWZEGBokAc",
+       "domain": "x509_hash:av0DsDyLiqL7d1VAvoceBAb9hdhhH6FAmeWZEGBokAc",
+       "trusted": true
+      }
+     }
+    },
+    "answer": {
+     "value": {
+      "selections": [
+       {
+        "credential_query_id": "pid-query",
+        "credential_id": "cred-pid-001"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "host_ask": {
+    "expect": {
+     "kind": "consent"
+    },
+    "answer": {
+     "value": {
+      "consented": true
+     }
+    }
+   }
+  },
+  {
+   "host_ask": {
+    "expect": {
+     "kind": "presentation",
+     "inputs": {
+      "flow_id": "flow-vp-alg-request-object-ed448-001",
+      "audience": "x509_hash:av0DsDyLiqL7d1VAvoceBAb9hdhhH6FAmeWZEGBokAc",
+      "nonce": "nonce-vp-ed448-001",
+      "response_uri": "https://verifier.example/response",
+      "selections": [
+       {
+        "credential_query_id": "pid-query",
+        "credential_id": "cred-pid-001"
+       }
+      ]
+     }
+    },
+    "answer": {
+     "value": {
+      "vp_token": "token-pid-001"
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "POST",
+     "url": "https://verifier.example/response",
+     "purpose": "DirectPost",
+     "form": {
+      "state": "state-vp-ed448-001"
+     }
+    },
+    "reply": {
+     "status": 200,
+     "body": {
+      "redirect_uri": "https://verifier.example/done"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vp-alg-request-object-ed448-001",
+      "step": "parsing_request"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vp-alg-request-object-ed448-001",
+      "step": "request_parsed"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vp-alg-request-object-ed448-001",
+      "step": "evaluating_verifier_trust"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vp-alg-request-object-ed448-001",
+      "step": "trust_evaluated"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vp-alg-request-object-ed448-001",
+      "step": "transaction_data_validated"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vp-alg-request-object-ed448-001",
+      "step": "credential_selection"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vp-alg-request-object-ed448-001",
+      "step": "submitting_response"
+     }
+    }
+   }
+  },
+  {
+   "host_ask": {
+    "expect": {
+     "kind": "open_authorization",
+     "inputs": {
+      "url": "https://verifier.example/done"
+     }
+    },
+    "answer": {
+     "value": {}
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vp-alg-request-object-ed448-001",
+      "step": "redirect_opened"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.complete",
+     "params": {
+      "flow_id": "flow-vp-alg-request-object-ed448-001",
+      "result": {
+       "presented": true,
+       "credential_ids": [
+        "cred-pid-001"
+       ]
+      }
+     }
+    }
+   }
+  }
+ ],
+ "notes": "The leaf is a self-signed Ed448 certificate (CN and SAN ed448-verifier.example) whose SubjectPublicKeyInfo wraps the RFC 8032 section 7.4 'Blank' Ed448 test public key; the client_id is the base64url SHA-256 of its DER. The JWS is signed with that section's published secret key by an implementation proven byte-exact against its published signature; the runner verifies the JWS under the leaf key rather than comparing bytes \u2014 a signature over vector-specific content cannot come from a published vector.",
+ "requires": [
+  "alg:Ed448",
+  "crv:Ed448"
+ ]
+}

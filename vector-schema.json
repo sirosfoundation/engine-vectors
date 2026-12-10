@@ -78,7 +78,7 @@
         "pattern": "^[a-z][a-z0-9-]*:[^\\s]+$"
       },
       "uniqueItems": true,
-      "description": "Capabilities the runner must support to run the vector, in the open vocabulary of docs/runner-contract.md: alg:<algorithm> (the fully-specified identifier or the JOSE name, e.g. alg:ESP384, alg:ES384) and crv:<curve> (e.g. crv:P-384). A runner that lacks one skips the vector and reports the missing capabilities; a vector without requires always runs."
+      "description": "Capabilities the runner must support to run the vector, in the open vocabulary of docs/runner-contract.md: alg:<algorithm> (the fully-specified identifier or the JOSE name, e.g. alg:ESP384, alg:ES384, alg:Ed448, alg:ML-DSA-65), crv:<curve> (e.g. crv:P-384, crv:Ed448) and kty:<key type> for the key types that have no curve (e.g. kty:AKP, RFC 9964 — an ML-DSA vector requires kty:AKP beside its alg:). A runner that lacks one skips the vector and reports the missing capabilities; a vector without requires always runs."
     },
     "config": {
       "type": "object",
