@@ -33,6 +33,34 @@ through). The Rust core follows the spec; vectors for this carry a
 authorization-code grants alike), the deferred poll (an encrypted
 deferred answer goes through the same decrypt).
 
+## d.vci.response-key-needs-request-encryption — spec
+
+**The decision.** A Credential Request that offers a
+`credential_response_encryption` key is encrypted to the issuer's
+`credential_request_encryption` key. When the issuer publishes no usable
+request key, the wallet leaves an optional response key out and sends the
+request plain. An issuer that requires response encryption
+(`encryption_required: true`) and publishes no usable request key is
+**refused** before any Credential Request is sent.
+
+**The clauses.**
+- OpenID4VCI 1.0 §8.2: "Credential Request encryption MUST be used if the
+  credential_response_encryption parameter is included".
+- OpenID4VCI 1.0 §12.2.4, `credential_response_encryption`'s
+  `encryption_required`: "the Wallet MUST provide encryption keys in the
+  Credential Request".
+
+An issuer that requires response encryption therefore needs request
+encryption too. Without it, no conformant request exists.
+
+**The vectors.** Each vector whose request offers a response key gives
+its issuer a `credential_request_encryption` key, RFC 7517 A.2's P-256
+key. Its `http_out` step carries the key's private half as `jwe_key`, and
+the runner opens the request with it (the runner contract).
+
+**Affected paths.** The credential request and the deferred poll
+(§9.1 states the same rule for the Deferred Credential Request).
+
 ## d.vci.encrypted-without-key — spec
 
 **The decision.** A JWE-encrypted credential response when the wallet

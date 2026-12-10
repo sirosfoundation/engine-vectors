@@ -1,10 +1,10 @@
 {
  "id": "vci.encryption.ephemeral-p384.001",
- "description": "The encrypted answer decrypts when the ephemeral key the engine offered is P-384: the issuer's metadata declares credential_response_encryption required (ECDH-ES, A256GCM), the wallet's request offers its ephemeral P-384 public key \u2014 the stronger curve of the key-agreement set (wmp-openid4x 3.1.5.1/7.6: the client's ephemeral response-encryption key MAY be P-256 or P-384, the JWK crv says which) \u2014 and the issuer answers a JWE to that very key, which the vector cannot pre-bake (the encrypt_to_offer reply form). The engine decrypts and completes with the credential.",
+ "description": "The encrypted answer decrypts when the ephemeral key the engine offered is P-384: the issuer's metadata declares credential_response_encryption required (ECDH-ES, A256GCM) and publishes its credential_request_encryption key, the wallet's request, a JWE to that key (OpenID4VCI 1.0 section 8.2), offers its ephemeral P-384 public key \u2014 the stronger curve of the key-agreement set (wmp-openid4x 3.1.5.1/7.6: the client's ephemeral response-encryption key MAY be P-256 or P-384, the JWK crv says which) \u2014 and the issuer answers a JWE to that very key, which the vector cannot pre-bake (the encrypt_to_offer reply form). The engine decrypts and completes with the credential.",
  "provenance": "spec",
  "generator": {
   "repo": "sirosfoundation/siros-wallet-core",
-  "commit": "92f28225f6888ddd535d4ed85e47463c8b5630a2",
+  "commit": "37a88af9e270bdecff4fb57a45833270d81b563a",
   "date": "2026-12-10"
  },
  "spec_refs": [
@@ -13,7 +13,9 @@
   "wmp-openid4x section 7.6 (the client that does not know crv_values_supported returns a P-256 key; a P-384 offer is the stronger form)",
   "RFC 7518 section 6.2.1 (the P-384 JWK crv value)",
   "RFC 7518 section 4.6 (ECDH-ES: the key agreement the negotiation selected)",
-  "RFC 7516 section 5.2 (ECDH-ES agrees on the CEK directly and wraps nothing)"
+  "RFC 7516 section 5.2 (ECDH-ES agrees on the CEK directly and wraps nothing)",
+  "OpenID4VCI 1.0 section 8.2 (Credential Request encryption MUST be used if the credential_response_encryption parameter is included)",
+  "d.vci.response-key-needs-request-encryption in docs/decisions.md"
  ],
  "setup": {
   "time": 1700000000,
@@ -59,6 +61,25 @@
       "authorization_servers": [
        "https://as.example"
       ],
+      "credential_request_encryption": {
+       "jwks": {
+        "keys": [
+         {
+          "kty": "EC",
+          "crv": "P-256",
+          "x": "MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPAqv7D4",
+          "y": "4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM",
+          "use": "enc",
+          "kid": "1",
+          "alg": "ECDH-ES"
+         }
+        ]
+       },
+       "enc_values_supported": [
+        "A256GCM"
+       ],
+       "encryption_required": true
+      },
       "credential_configurations_supported": {
        "EncryptedDegree": {
         "scope": "openid",
@@ -138,6 +159,19 @@
      "method": "POST",
      "url": "https://issuer.example/credential",
      "purpose": "Credential",
+     "headers": {
+      "content-type": "application/jwt"
+     },
+     "jwe_key": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPAqv7D4",
+      "y": "4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM",
+      "d": "870MB6gfuTJ4HtUnUvYMyJpr5eUZNP4Bk43bVdj3eAE",
+      "use": "enc",
+      "kid": "1",
+      "alg": "ECDH-ES"
+     },
      "json": {
       "credential_configuration_id": "EncryptedDegree",
       "credential_response_encryption": {
@@ -300,7 +334,7 @@
    }
   }
  ],
- "notes": "The encrypt_to_offer reply form is the point, as it is of vci.encryption.encrypted-200.001: the JWE body is built at run time from the very JWK the engine's request offered, so an encrypted answer cannot be pre-baked \u2014 here on the P-384 curve, the offer asserting crv P-384 (x and y are wildcards: the engine generates the ephemeral pair at run time). The ECDH-ES key agreement names no curve on the wire; the curve is the wallet's choice, and the capability the runner needs is the P-384 key generation itself \u2014 crv:P-384 \u2014 which is why the vector requires it and why the runner gate holds the set until the engine's P-384 ephemeral-key line lands. The plain-refused twin of encrypted-200 (d.vci.plain-response-after-key) is unchanged by the curve; this vector adds only the P-384 happy path.",
+ "notes": "The encrypt_to_offer reply form is the point, as it is of vci.encryption.encrypted-200.001: the JWE body is built at run time from the very JWK the engine's request offered, so an encrypted answer cannot be pre-baked \u2014 here on the P-384 curve, the offer asserting crv P-384 (x and y are wildcards: the engine generates the ephemeral pair at run time). The ECDH-ES key agreement names no curve on the wire; the curve is the wallet's choice, and the capability the runner needs is the P-384 key generation itself \u2014 crv:P-384 \u2014 which is why the vector requires it and why the runner gate holds the set until the engine's P-384 ephemeral-key line lands. The plain-refused twin of encrypted-200 (d.vci.plain-response-after-key) is unchanged by the curve; this vector adds only the P-384 happy path. D6: the issuer publishes credential_request_encryption, RFC 7517 A.2's P-256 key, and jwe_key, the key's private half, opens the engine's JWE request before its json members match. Section 8.2 forbids the offer in a plain request.",
  "requires": [
   "crv:P-384"
  ]

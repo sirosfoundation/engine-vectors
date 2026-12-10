@@ -209,6 +209,10 @@
                   "type": "object",
                   "description": "JSON members that must be present with these values."
                 },
+                "jwe_key": {
+                  "type": "object",
+                  "description": "The issuer's private JWK that opens the request body: a compact JWE the engine encrypted to the issuer's credential_request_encryption key (OpenID4VCI 1.0 section 8.2). json then matches the plaintext, and the reply's encrypt_to_offer form reads the offer from it."
+                },
                 "purpose": {
                   "type": "string",
                   "description": "The fetch purpose the engine declared: IssuerMetadata, AsMetadata, Offer, Nonce, Token, Credential, Deferred, Notification, RequestObject, ClientMetadata, DirectPost, Jwks, Logo, Pdp."
