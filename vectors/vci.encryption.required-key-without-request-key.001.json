@@ -58,6 +58,7 @@
       "credential_configurations_supported": {
        "RequiredKeyDegree": {
         "scope": "openid",
+        "format": "dc+sd-jwt",
         "credential_response_encryption": {
          "alg_values_supported": [
           "ECDH-ES"
