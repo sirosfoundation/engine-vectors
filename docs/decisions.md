@@ -33,6 +33,43 @@ through). The Rust core follows the spec; vectors for this carry a
 authorization-code grants alike), the deferred poll (an encrypted
 deferred answer goes through the same decrypt).
 
+## d.vci.response-key-needs-request-encryption — spec
+
+**The decision.** A Credential Request that offers a
+`credential_response_encryption` key is encrypted to the issuer's
+`credential_request_encryption` key. When the issuer publishes no usable
+request key, the wallet leaves an optional response key out and sends the
+request plain. An issuer that requires response encryption
+(`encryption_required: true`) and publishes no usable request key is
+**refused** before any Credential Request is sent.
+
+**The clauses.**
+- OpenID4VCI 1.0 §8.2: "Credential Request encryption MUST be used if the
+  credential_response_encryption parameter is included".
+- OpenID4VCI 1.0 §12.2.4, `credential_response_encryption`'s
+  `encryption_required`: "the Wallet MUST provide encryption keys in the
+  Credential Request".
+
+An issuer that requires response encryption therefore needs request
+encryption too. Without it, no conformant request exists.
+
+**The vectors.** Each vector whose request offers a response key gives
+its issuer a `credential_request_encryption` key, RFC 7517 A.2's P-256
+key. Its `http_out` step carries the key's private half as `jwe_key`, and
+the runner opens the request with it (the runner contract).
+
+Two vectors pin the issuer without a request key:
+- `vci.encryption.required-key-without-request-key.001`: the issuer
+  requires response encryption. The credential step is `must_refuse`, and
+  the flow start answers the refusal.
+- `vci.encryption.optional-key-without-request-key.001`: the issuer's
+  response encryption is optional. The request goes plain and carries no
+  `credential_response_encryption`, which the credential step's
+  `json_absent` asserts. The plain answer completes the flow.
+
+**Affected paths.** The credential request and the deferred poll
+(§9.1 states the same rule for the Deferred Credential Request).
+
 ## d.vci.encrypted-without-key — spec
 
 **The decision.** A JWE-encrypted credential response when the wallet
@@ -110,21 +147,27 @@ considerations.
 covering an RSA verifier without a declared alg carry a
 `known_divergence` for the Go engine.
 
-## d.vp.jarm-refusal-not-sent — spec
+## d.vp.jarm-refusal-not-sent — policy
 
-**The decision.** When a `direct_post.jwt` request cannot be answered
-encrypted (no usable key, no algorithm, an encryption failure), the
-refusal is **not sent to the verifier** — the verifier times out; the
-flow error goes to the wallet host.
+**The decision.** A `direct_post.jwt` response the wallet cannot
+encrypt is refused. It has no usable key or algorithm, or its
+encryption fails. The wallet POSTs `error=invalid_request`, with the
+request's `state`, to the `response_uri` in §8.2's plain form. The flow
+error goes to the wallet host.
 
-**The clause.** OpenID4VP §6.2 with JARM: the response to a
-direct_post.jwt request is by construction an encrypted JWT; there is no
-defined plain error form for that channel, so a client that cannot
-encrypt must not fabricate one.
+An error response under `direct_post.jwt`, a decline among them, is
+encrypted to the verifier's key when the request names one. When no key
+encrypts it, the error goes in §8.2's plain form with its own code.
 
-**The divergence.** None in outcome; this pins the P0.6 correction that
-the *decline* (a plain form POST) applies only to direct_post, never to
-direct_post.jwt.
+**The clause.** OpenID4VP 1.0 §8.3.1: "If a Wallet is unable to
+generate an encrypted response, it MAY send an error response without
+encryption as per Section 8.2." The clause permits the plain error, so
+the decision is policy. The plain error ends the verifier's session at
+once.
+
+**The divergence.** The Go engine sends nothing (the P0.6
+verification), and the verifier times out. Vectors that assert the
+plain error carry a `known_divergence` for the Go engine.
 
 ## d.vci.wia-via-wallet-provider — policy
 

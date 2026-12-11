@@ -56,7 +56,8 @@
       ],
       "credential_configurations_supported": {
        "PlainDegree": {
-        "scope": "openid"
+        "scope": "openid",
+        "format": "dc+sd-jwt"
        }
       }
      }
