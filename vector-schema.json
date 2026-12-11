@@ -209,6 +209,14 @@
                   "type": "object",
                   "description": "JSON members that must be present with these values."
                 },
+                "json_absent": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(/.*)?$"
+                  },
+                  "description": "JSON Pointers (RFC 6901) that must resolve to nothing in the request's JSON body, opened under jwe_key when given. A pointer that resolves fails the step, and so does a body that is no JSON."
+                },
                 "jwe_key": {
                   "type": "object",
                   "description": "The issuer's private JWK that opens the request body: a compact JWE the engine encrypted to the issuer's credential_request_encryption key (OpenID4VCI 1.0 section 8.2). json then matches the plaintext, and the reply's encrypt_to_offer form reads the offer from it."

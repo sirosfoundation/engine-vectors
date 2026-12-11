@@ -4,7 +4,7 @@
  "provenance": "spec",
  "generator": {
   "repo": "sirosfoundation/siros-wallet-core",
-  "commit": "1b834b5484e008f2ed1933faca99f5b825ed1c2a",
+  "commit": "470127d5111f05307a8a6fc87d197896b26609cf",
   "date": "2026-12-11"
  },
  "spec_refs": [
@@ -140,7 +140,10 @@
      },
      "json": {
       "credential_configuration_id": "OptionalKeyDegree"
-     }
+     },
+     "json_absent": [
+      "/credential_response_encryption"
+     ]
     },
     "reply": {
      "status": 200,
@@ -287,5 +290,5 @@
    }
   }
  ],
- "notes": "D6. The configuration's response encryption is optional, and the issuer publishes no credential_request_encryption, so the request cannot be encrypted. The engine leaves the response key out and sends the request plain. The json members cannot state an absent member: the plain answer asserts it, because d.vci.plain-response-after-key refuses a plain answer to a request that offered a key (vci.encryption.plain-refused.001)."
+ "notes": "D6. The configuration's response encryption is optional, and the issuer publishes no credential_request_encryption, so the request cannot be encrypted. The engine leaves the response key out and sends the request plain. The credential step's json_absent asserts the request carries no credential_response_encryption, and the plain answer completes the flow."
 }

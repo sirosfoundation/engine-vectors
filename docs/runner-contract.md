@@ -67,6 +67,11 @@ is a JSON-RPC vector (the next section), which carries `input` and
   the selected headers, form and JSON members, the **purpose**, and the size
   and redirect limits the engine declared. The world answers with `reply`.
   With `must_refuse: true`, the engine must make no further request at all.
+  `json_absent` lists JSON Pointers (RFC 6901) that must resolve to nothing
+  in the request's JSON body, opened under `jwe_key` when given: the members
+  the request must leave out. A pointer that resolves fails the step, and so
+  does a body that is no JSON. `json` alone cannot say this, because an
+  object may carry more members than the expectation names.
   With `jwe_key`, the request body is a compact JWE the engine encrypted to
   the issuer's `credential_request_encryption` key (OpenID4VCI 1.0 §8.2).
   The runner opens it with `jwe_key`, the issuer's private JWK, and `json`

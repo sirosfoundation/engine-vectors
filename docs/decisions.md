@@ -63,10 +63,9 @@ Two vectors pin the issuer without a request key:
   requires response encryption. The credential step is `must_refuse`, and
   the flow start answers the refusal.
 - `vci.encryption.optional-key-without-request-key.001`: the issuer's
-  response encryption is optional. The request goes plain, and the plain
-  answer completes the flow. A plain answer stands only when the request
-  offered no key (`d.vci.plain-response-after-key`), so the vector asserts
-  that the request left the key out.
+  response encryption is optional. The request goes plain and carries no
+  `credential_response_encryption`, which the credential step's
+  `json_absent` asserts. The plain answer completes the flow.
 
 **Affected paths.** The credential request and the deferred poll
 (§9.1 states the same rule for the Deferred Credential Request).
