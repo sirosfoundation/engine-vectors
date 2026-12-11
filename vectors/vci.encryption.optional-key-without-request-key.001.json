@@ -1,0 +1,291 @@
+{
+ "id": "vci.encryption.optional-key-without-request-key.001",
+ "description": "An issuer whose response encryption is optional and that publishes no credential_request_encryption gets a plain Credential Request without credential_response_encryption: a request that offers a response key must be encrypted (OpenID4VCI 1.0 section 8.2), and this one cannot be. The issuer answers plain, and the engine completes with the credential.",
+ "provenance": "spec",
+ "generator": {
+  "repo": "sirosfoundation/siros-wallet-core",
+  "commit": "1b834b5484e008f2ed1933faca99f5b825ed1c2a",
+  "date": "2026-12-11"
+ },
+ "spec_refs": [
+  "OpenID4VCI 1.0 section 8.2 (Credential Request encryption MUST be used if the credential_response_encryption parameter is included)",
+  "OpenID4VCI 1.0 section 12.2.4 (encryption_required: the Wallet MUST provide encryption keys in the Credential Request)",
+  "d.vci.response-key-needs-request-encryption in docs/decisions.md",
+  "d.vci.plain-response-after-key in docs/decisions.md (a plain answer stands only when no key was offered)"
+ ],
+ "setup": {
+  "time": 1700000000,
+  "entropy_seed": 42,
+  "pdp": {
+   "trusted": true,
+   "decision": "in the registry"
+  }
+ },
+ "script": [
+  {
+   "wmp_in": {
+    "method": "wmp.flow.start",
+    "params": {
+     "flow_id": "flow-optional-key-001",
+     "flow_type": "oid4vci",
+     "params": {
+      "credential_issuer": "https://issuer.example",
+      "credential_configuration_ids": [
+       "OptionalKeyDegree"
+      ],
+      "grants": {
+       "urn:ietf:params:oauth:grant-type:pre-authorized_code": {
+        "pre-authorized_code": "preauth-optional-key-001"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "GET",
+     "url": "https://issuer.example/.well-known/openid-credential-issuer",
+     "purpose": "IssuerMetadata"
+    },
+    "reply": {
+     "status": 200,
+     "body": {
+      "credential_issuer": "https://issuer.example",
+      "authorization_servers": [
+       "https://as.example"
+      ],
+      "credential_configurations_supported": {
+       "OptionalKeyDegree": {
+        "scope": "openid",
+        "credential_response_encryption": {
+         "alg_values_supported": [
+          "ECDH-ES"
+         ],
+         "enc_values_supported": [
+          "A256GCM",
+          "A128GCM"
+         ],
+         "encryption_required": false
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "GET",
+     "url": "https://as.example/.well-known/oauth-authorization-server",
+     "purpose": "AsMetadata"
+    },
+    "reply": {
+     "status": 200,
+     "body": {
+      "issuer": "https://as.example",
+      "token_endpoint": "https://as.example/token"
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "POST",
+     "url": "https://as.example/token",
+     "purpose": "Token",
+     "form": {
+      "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
+      "pre-authorized_code": "preauth-optional-key-001"
+     }
+    },
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "at-optional-key-001",
+      "token_type": "Bearer",
+      "c_nonce": "nonce-optional-key-001"
+     }
+    }
+   }
+  },
+  {
+   "host_ask": {
+    "expect": {
+     "kind": "sign"
+    },
+    "answer": {
+     "value": {
+      "signature": [
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "POST",
+     "url": "https://issuer.example/credential",
+     "purpose": "Credential",
+     "headers": {
+      "content-type": "application/json"
+     },
+     "json": {
+      "credential_configuration_id": "OptionalKeyDegree"
+     }
+    },
+    "reply": {
+     "status": 200,
+     "content_type": "application/json",
+     "body": {
+      "credential": "credential-jwt-optional-key-001"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-optional-key-001",
+      "step": "parsing_offer"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-optional-key-001",
+      "step": "offer_parsed"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-optional-key-001",
+      "step": "fetching_metadata"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-optional-key-001",
+      "step": "metadata_fetched"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-optional-key-001",
+      "step": "as_discovered"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-optional-key-001",
+      "step": "evaluating_trust"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-optional-key-001",
+      "step": "trust_evaluated"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-optional-key-001",
+      "step": "exchanging_token"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-optional-key-001",
+      "step": "token_obtained"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-optional-key-001",
+      "step": "requesting_credential"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-optional-key-001",
+      "step": "credential_received"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.complete",
+     "params": {
+      "flow_id": "flow-optional-key-001",
+      "result": {
+       "credential": "credential-jwt-optional-key-001",
+       "deferred": false
+      }
+     }
+    }
+   }
+  }
+ ],
+ "notes": "D6. The configuration's response encryption is optional, and the issuer publishes no credential_request_encryption, so the request cannot be encrypted. The engine leaves the response key out and sends the request plain. The json members cannot state an absent member: the plain answer asserts it, because d.vci.plain-response-after-key refuses a plain answer to a request that offered a key (vci.encryption.plain-refused.001)."
+}
