@@ -1,0 +1,360 @@
+{
+ "id": "vci.alg.dpop-client-held-mismatch.001",
+ "description": "A host holding a P-256 key against an authorization server whose dpop_signing_alg_values_supported lists only ES384: the client-held ES256 proof the host answers is refused against the negotiated list (the ask carries [ES384]), and the flow completes with the ENGINE-held key on the advertised curve — the fallback at the token request (RFC 9449 section 5.1) and the refusal at the credential request (the token is DPoP-bound to the engine's key, so the resource proof cannot re-key).",
+ "provenance": "spec",
+ "generator": {
+  "repo": "sirosfoundation/siros-wallet-core",
+  "commit": "80382ce3ed461c9317ec59a58512042486c8a91d",
+  "date": "2026-12-16"
+ },
+ "spec_refs": [
+  "RFC 9449 section 5.1 (dpop_signing_alg_values_supported constrains the proof's alg)",
+  "RFC 9449 section 4.2 (the proof's alg and jwk header members)",
+  "RFC 7518 section 3.4 (ES384)",
+  "RFC 7518 section 6.2.1.1 (P-384 is ES384's curve)"
+ ],
+ "setup": {
+  "time": 1700000000,
+  "entropy_seed": 42,
+  "pdp": {
+   "trusted": true,
+   "decision": "in the registry"
+  }
+ },
+ "script": [
+  {
+   "wmp_in": {
+    "method": "wmp.flow.start",
+    "params": {
+     "flow_id": "flow-vci-alg-dpop-client-held-mismatch-001",
+     "flow_type": "oid4vci",
+     "params": {
+      "credential_issuer": "https://issuer.example",
+      "credential_configuration_ids": [
+       "UniversityDegree"
+      ],
+      "grants": {
+       "urn:ietf:params:oauth:grant-type:pre-authorized_code": {
+        "pre-authorized_code": "preauth-code-oidf-001"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "GET",
+     "url": "https://issuer.example/.well-known/openid-credential-issuer",
+     "purpose": "IssuerMetadata"
+    },
+    "reply": {
+     "status": 200,
+     "content_type": "application/json",
+     "body": {
+      "credential_issuer": "https://issuer.example",
+      "authorization_servers": [
+       "https://as.example"
+      ],
+      "credential_configurations_supported": {
+       "UniversityDegree": {
+        "scope": "openid"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "GET",
+     "url": "https://as.example/.well-known/oauth-authorization-server",
+     "purpose": "AsMetadata"
+    },
+    "reply": {
+     "status": 200,
+     "body": {
+      "issuer": "https://as.example",
+      "token_endpoint": "https://as.example/token",
+      "dpop_signing_alg_values_supported": [
+       "ES384"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "host_ask": {
+    "expect": {
+     "kind": "dpop",
+     "inputs": {
+      "htm": "POST",
+      "htu": "https://as.example/token",
+      "algorithms": [
+       "ES384"
+      ]
+     }
+    },
+    "answer": {
+     "value": {
+      "proof": "eyJhbGciOiJFUzI1NiIsInR5cCI6ImRwb3Arand0IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4Ijoia3RUNzdBcU1udGF3UHlVNzcybEJnOG5kN2N3RU5yWXlPTF9LV2JZTjhKYyIsInkiOiI2N2xQWEVxNWdKZGltRFlEMEFhY3hMZlJmSW0yLWZTTmQzSEJxeVhYdkJJIn19.e30.e30"
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "POST",
+     "url": "https://as.example/token",
+     "purpose": "Token",
+     "headers": {
+      "DPoP": "eyJhbGciOiJFUzM4NCIs*"
+     },
+     "form": {
+      "grant_type": "urn:ietf:params:oauth:grant-type:pre-authorized_code",
+      "pre-authorized_code": "preauth-code-oidf-001"
+     }
+    },
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "at-mismatch-001",
+      "token_type": "DPoP",
+      "c_nonce": "nonce-mismatch-001"
+     }
+    }
+   }
+  },
+  {
+   "host_ask": {
+    "expect": {
+     "kind": "dpop",
+     "inputs": {
+      "htm": "POST",
+      "htu": "https://issuer.example/credential",
+      "algorithms": [
+       "ES384"
+      ]
+     }
+    },
+    "answer": {
+     "value": {
+      "proof": ""
+     }
+    }
+   }
+  },
+  {
+   "host_ask": {
+    "expect": {
+     "kind": "signing_key"
+    },
+    "answer": {
+     "value": {
+      "jwk": {
+       "kty": "EC",
+       "crv": "P-256",
+       "x": "ktT77AqMntawPyU772lBg8nd7cwENrYyOL_KWbYN8Jc",
+       "y": "67lPXEq5gJdimDYD0AacxLfRfIm2-fSNd3HBqyXXvBI"
+      }
+     }
+    }
+   }
+  },
+  {
+   "host_ask": {
+    "expect": {
+     "kind": "sign"
+    },
+    "answer": {
+     "value": {
+      "signature": [
+       1,
+       2,
+       3,
+       4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "http_out": {
+    "expect": {
+     "method": "POST",
+     "url": "https://issuer.example/credential",
+     "purpose": "Credential",
+     "headers": {
+      "authorization": "DPoP at-mismatch-001",
+      "DPoP": "eyJhbGciOiJFUzM4NCIs*"
+     },
+     "json": {
+      "credential_configuration_id": "UniversityDegree",
+      "proofs": {
+       "jwt": [
+        "*"
+       ]
+      }
+     }
+    },
+    "reply": {
+     "status": 200,
+     "body": {
+      "credential": "credential-jwt-mismatch-001",
+      "notification_id": "notif-mismatch-001"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-dpop-client-held-mismatch-001",
+      "step": "parsing_offer"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-dpop-client-held-mismatch-001",
+      "step": "offer_parsed",
+      "payload": {
+       "credential_issuer": "https://issuer.example",
+       "credential_configuration_ids": [
+        "UniversityDegree"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-dpop-client-held-mismatch-001",
+      "step": "fetching_metadata"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-dpop-client-held-mismatch-001",
+      "step": "metadata_fetched"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-dpop-client-held-mismatch-001",
+      "step": "as_discovered"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-dpop-client-held-mismatch-001",
+      "step": "evaluating_trust"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-dpop-client-held-mismatch-001",
+      "step": "trust_evaluated"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-dpop-client-held-mismatch-001",
+      "step": "exchanging_token"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-dpop-client-held-mismatch-001",
+      "step": "token_obtained"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-dpop-client-held-mismatch-001",
+      "step": "requesting_credential"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.progress",
+     "params": {
+      "flow_id": "flow-vci-alg-dpop-client-held-mismatch-001",
+      "step": "credential_received"
+     }
+    }
+   }
+  },
+  {
+   "wmp_out": {
+    "expect": {
+     "method": "wmp.flow.complete",
+     "params": {
+      "flow_id": "flow-vci-alg-dpop-client-held-mismatch-001",
+      "result": {
+       "credential": "credential-jwt-mismatch-001"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "notes": "The ask carries the negotiated list (RFC 9449 section 5.1): the dpop host_ask expects algorithms [ES384]. The P-256 host answers a real ES256-shaped dpop+jwt (the header carries its P-256 jwk); the engine refuses it against the list (issue #404: alg ES256 matches none of [ES384]) and proofs the token request with its own ES384 key - the header prefix eyJhbGciOiJFUzM4NCIs is the base64url of {\"alg\":\"ES384\",. The credential request's ask the host answers empty - the refusal of a host that knows its key matches none - so the engine-held key proofs it again (the token is DPoP-bound to that key, RFC 9449 section 4.3). The credential proof stays ES256 (the issuer configuration lists no proof algorithms).",
+ "requires": [
+  "alg:ES384",
+  "crv:P-384",
+  "alg:ES256",
+  "crv:P-256"
+ ]
+}
