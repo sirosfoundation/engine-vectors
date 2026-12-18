@@ -61,7 +61,8 @@
       ],
       "credential_configurations_supported": {
        "UniversityDegree": {
-        "scope": "openid"
+        "scope": "openid",
+        "format": "dc+sd-jwt"
        }
       }
      }

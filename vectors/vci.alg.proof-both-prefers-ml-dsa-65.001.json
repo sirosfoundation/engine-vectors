@@ -67,6 +67,7 @@
       "credential_configurations_supported": {
        "UniversityDegree": {
         "scope": "openid",
+        "format": "dc+sd-jwt",
         "proof_types_supported": {
          "jwt": {
           "proof_signing_alg_values_supported": [

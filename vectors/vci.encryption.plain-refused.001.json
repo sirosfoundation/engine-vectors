@@ -1,15 +1,17 @@
 {
  "id": "vci.encryption.plain-refused.001",
- "description": "The plain answer after the key was offered is REFUSED: the issuer's metadata declares credential_response_encryption required, the wallet's credential request carries the offer (the negotiated alg/enc and the ephemeral public key), and the issuer answers a plain 200 anyway. The engine refuses the flow \u2014 OpenID4VCI \u00a77.3: when the Wallet provides encryption parameters, the Issuer MUST encrypt the response. The Go engine accepts the plain answer; the Rust core follows the spec, and this vector records the divergence.",
+ "description": "The plain answer after the key was offered is REFUSED: the issuer's metadata declares credential_response_encryption required and publishes its credential_request_encryption key, the wallet's credential request is a JWE to that key carrying the offer (the negotiated alg/enc and the ephemeral public key; OpenID4VCI 1.0 section 8.2), and the issuer answers a plain 200 anyway. The engine refuses the flow \u2014 OpenID4VCI \u00a77.3: when the Wallet provides encryption parameters, the Issuer MUST encrypt the response. The Go engine accepts the plain answer; the Rust core follows the spec, and this vector records the divergence.",
  "provenance": "spec",
  "generator": {
   "repo": "sirosfoundation/siros-wallet-core",
-  "commit": "6bf4a82b95985f31d455b38cf8394e2c99085464",
-  "date": "2026-11-04"
+  "commit": "37a88af9e270bdecff4fb57a45833270d81b563a",
+  "date": "2026-12-10"
  },
  "spec_refs": [
   "OpenID4VCI 1.0 section 7.3 (the issuer MUST encrypt when a key was offered)",
-  "d.vci.plain-response-after-key in docs/decisions.md"
+  "d.vci.plain-response-after-key in docs/decisions.md",
+  "OpenID4VCI 1.0 section 8.2 (Credential Request encryption MUST be used if the credential_response_encryption parameter is included)",
+  "d.vci.response-key-needs-request-encryption in docs/decisions.md"
  ],
  "known_divergence": "The Go engine accepts the plain 200 after negotiating encryption (P0.6 verification: requestCredential only enters the encrypted branch on the JWE content type; a plain 200 passes through). The Rust core refuses per the spec. An issue should track fixing the Go engine; until then this vector gates only the Rust runner.",
  "setup": {
@@ -55,9 +57,29 @@
       "authorization_servers": [
        "https://as.example"
       ],
+      "credential_request_encryption": {
+       "jwks": {
+        "keys": [
+         {
+          "kty": "EC",
+          "crv": "P-256",
+          "x": "MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPAqv7D4",
+          "y": "4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM",
+          "use": "enc",
+          "kid": "1",
+          "alg": "ECDH-ES"
+         }
+        ]
+       },
+       "enc_values_supported": [
+        "A256GCM"
+       ],
+       "encryption_required": true
+      },
       "credential_configurations_supported": {
        "EncryptedDegree": {
         "scope": "openid",
+        "format": "dc+sd-jwt",
         "credential_response_encryption": {
          "alg_values_supported": [
           "ECDH-ES"
@@ -134,6 +156,19 @@
      "method": "POST",
      "url": "https://issuer.example/credential",
      "purpose": "Credential",
+     "headers": {
+      "content-type": "application/jwt"
+     },
+     "jwe_key": {
+      "kty": "EC",
+      "crv": "P-256",
+      "x": "MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPAqv7D4",
+      "y": "4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM",
+      "d": "870MB6gfuTJ4HtUnUvYMyJpr5eUZNP4Bk43bVdj3eAE",
+      "use": "enc",
+      "kid": "1",
+      "alg": "ECDH-ES"
+     },
      "json": {
       "credential_configuration_id": "EncryptedDegree",
       "credential_response_encryption": {
@@ -265,5 +300,5 @@
    }
   }
  ],
- "notes": "The refusal is the flow start's own answer (must_refuse on the response), not a later wmp.flow.error: the engine refuses the issuance the moment the plain body arrives, and the progress messages emitted before the credential request still went out. The credential request's jwk members are wildcarded \u2014 the ephemeral key is engine-generated."
+ "notes": "The refusal is the flow start's own answer (must_refuse on the response), not a later wmp.flow.error: the engine refuses the issuance the moment the plain body arrives, and the progress messages emitted before the credential request still went out. The credential request's jwk members are wildcarded \u2014 the ephemeral key is engine-generated. D6: the issuer publishes credential_request_encryption, RFC 7517 A.2's P-256 key, and jwe_key, the key's private half, opens the engine's JWE request before its json members match. Section 8.2 forbids the offer in a plain request."
 }

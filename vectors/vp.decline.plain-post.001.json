@@ -1,6 +1,6 @@
 {
  "id": "vp.decline.plain-post.001",
- "description": "The decline is a plain form POST, never encrypted: the host's consent answer is no, and the engine submits error=access_denied with the description and the request's state to the response endpoint \u2014 no JARM, no encryption, whatever the response mode. The flow then completes with declined rather than erroring: a decline is a user decision, not a failure.",
+ "description": "The decline under direct_post is a plain form POST: the host's consent answer is no, and the engine submits error=access_denied with the description and the request's state to the response endpoint. The flow then completes with declined rather than erroring: a decline is a user decision, not a failure.",
  "provenance": "spec",
  "generator": {
   "repo": "sirosfoundation/siros-wallet-core",
@@ -9,7 +9,7 @@
  },
  "spec_refs": [
   "OpenID4VP 1.0 section 6.1 (the error response to direct_post)",
-  "d.vp.jarm-refusal-not-sent in docs/decisions.md (the P0.6 correction: no client encrypts a decline)"
+  "d.vp.jarm-refusal-not-sent in docs/decisions.md (under direct_post.jwt the decline is encrypted to the verifier's key, and plain when no key encrypts it)"
  ],
  "setup": {
   "time": 1700000000,
@@ -176,5 +176,5 @@
    }
   }
  ],
- "notes": "The plain decline applies to direct_post; the direct_post.jwt counterpart never sends any decline (d.vp.jarm-refusal-not-sent) \u2014 the verifier times out. This vector pins the P0.6-verified correction that the Go engine's own error path could have gotten wrong: the decline is submitted, the refusal is not."
+ "notes": "The plain decline is direct_post's error form (section 8.2). Under direct_post.jwt a decline is encrypted to the verifier's key when the request names one, and goes in this plain form when no key encrypts it (d.vp.jarm-refusal-not-sent). The decline is submitted, and the flow completes with declined."
 }
